@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>健康记录 - 健康管理系统</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .header {
+            background: white;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4CAF50;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logout-btn {
+            padding: 8px 16px;
+            background: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .nav-btn {
+            padding: 12px 24px;
+            background: #e8f5e9;
+            color: #4CAF50;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .nav-btn.active {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        h3 {
+            color: #4CAF50;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 10px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .btn-secondary {
+            background: #2196F3;
+        }
+
+        .btn-danger {
+            background: #f44336;
+        }
+
+        .btn-warning {
+            background: #ff9800;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 60px;
+            color: #999;
+            font-style: italic;
+        }
+
+        .error {
+            text-align: center;
+            padding: 60px;
+            color: #f44336;
+        }
+
+        .records-list {
+            margin-top: 20px;
+        }
+
+        .record-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #4CAF50;
+            position: relative;
+        }
+
+        .record-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .record-date {
+            font-weight: bold;
+            font-size: 18px;
+            color: #333;
+        }
+
+        .record-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .record-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .detail-item {
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .detail-label {
+            font-weight: bold;
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            font-size: 16px;
+            color: #333;
+        }
+
+        .notes {
+            margin-top: 10px;
+            padding: 10px;
+            background: #e3f2fd;
+            border-radius: 5px;
+            border-left: 3px solid #2196F3;
+        }
+
+        .notes-label {
+            font-weight: bold;
+            color: #1976d2;
+            margin-bottom: 5px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            overflow: auto;
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 20px;
+            border-radius: 10px;
+            width: 500px;
+            max-width: 90%;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+            position: relative;
+            max-height: 85vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #e0e0e0;
+            padding-bottom: 10px;
+            flex-shrink: 0;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .close-btn {
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+            background: none;
+            border: none;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-btn:hover {
+            color: #333;
+            background: #f5f5f5;
+            border-radius: 50%;
+        }
+
+        .form-container {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 5px;
+            margin-bottom: 20px;
+        }
+
+        .form-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .form-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+
+        .form-container::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 3px;
+        }
+
+        .form-container::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        .form-group textarea {
+            min-height: 60px;
+            resize: vertical;
+            font-family: Arial, sans-serif;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #4CAF50;
+            box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.2);
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 10px;
+            padding-top: 15px;
+            border-top: 1px solid #e0e0e0;
+            flex-shrink: 0;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-select {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background: white;
+            font-size: 14px;
+            min-width: 150px;
+        }
+
+        .search-input {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .search-btn {
+            padding: 10px 20px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .empty-value {
+            color: #999;
+            font-style: italic;
+        }
+
+        .action-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .action-btn.edit {
+            background: #ff9800;
+            color: white;
+        }
+
+        .action-btn.edit:hover {
+            background: #e68900;
+        }
+
+        .action-btn.delete {
+            background: #f44336;
+            color: white;
+        }
+
+        .action-btn.delete:hover {
+            background: #d32f2f;
+        }
+
+        .delete-confirm {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .delete-confirm p {
+            margin-bottom: 20px;
+            color: #666;
+            font-size: 16px;
+        }
+
+        .delete-actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .nav {
+                flex-wrap: wrap;
+            }
+
+            .nav-btn {
+                padding: 10px 15px;
+                font-size: 14px;
+            }
+
+            .record-details {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                width: 95%;
+                margin: 10% auto;
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <div class="logo">🏥 个人健康管理系统</div>
+        <div class="user-info">
+            <span id="user-name">用户</span>
+            <button class="logout-btn" onclick="logout()">退出登录</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="nav">
+            <button class="nav-btn" onclick="window.location.href='/dashboard'">主页</button>
+            <button class="nav-btn" onclick="window.location.href='/charts'">健康图表</button>
+            <button class="nav-btn active">健康记录</button>
+            <button class="nav-btn" onclick="window.location.href='/report'">健康报告</button>
+            <button class="nav-btn" onclick="window.location.href='/reports'">报告管理</button>
+            <button class="nav-btn" onclick="window.location.href='/comprehensive'">综合管理</button>
+            <button class="nav-btn" onclick="window.location.href='/profile'">个人资料</button>
+        </div>
+
+        <div class="card">
+            <h3>📊 健康记录管理</h3>
+            <p>这里可以查看、添加和删除您的健康记录。</p>
+
+            <button class="btn" onclick="showAddModal()">添加新记录</button>
+
+            <div class="filter-bar">
+                <select class="filter-select" id="timeFilter" onchange="loadRecords()">
+                    <option value="7">最近7天</option>
+                    <option value="30" selected>最近30天</option>
+                    <option value="90">最近90天</option>
+                    <option value="all">全部记录</option>
+                </select>
+            </div>
+
+            <div id="records-container" class="loading">
+                <p>加载健康记录...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 添加/编辑记录 -->
+    <div id="recordModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title" id="modalTitle">添加健康记录</div>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+
+            <div class="form-container">
+                <form id="recordForm">
+                    <input type="hidden" id="recordId">
+                    <div class="form-group">
+                        <label for="recordDate">记录日期</label>
+                        <input type="date" id="recordDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="weight">体重 (kg)</label>
+                        <input type="number" id="weight" step="0.1" min="20" max="200" placeholder="例如：65.5">
+                    </div>
+                    <div class="form-group">
+                        <label for="systolicPressure">收缩压 (mmHg)</label>
+                        <input type="number" id="systolicPressure" min="60" max="250" placeholder="例如：120">
+                    </div>
+                    <div class="form-group">
+                        <label for="diastolicPressure">舒张压 (mmHg)</label>
+                        <input type="number" id="diastolicPressure" min="40" max="150" placeholder="例如：80">
+                    </div>
+                    <div class="form-group">
+                        <label for="heartRate">心率 (bpm)</label>
+                        <input type="number" id="heartRate" min="40" max="200" placeholder="例如：75">
+                    </div>
+                    <div class="form-group">
+                        <label for="sleepHours">睡眠时长 (小时)</label>
+                        <input type="number" id="sleepHours" step="0.1" min="0" max="24" placeholder="例如：7.5">
+                    </div>
+                    <div class="form-group">
+                        <label for="notes">备注</label>
+                        <textarea id="notes" placeholder="记录一些额外的健康信息..." rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeModal()">取消</button>
+                <button type="button" class="btn" onclick="saveRecord()">保存记录</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 删除确认 -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content">
+            <div class="delete-confirm">
+                <p>确定要删除这条健康记录吗？</p>
+                <p><strong>此操作不可撤销！</strong></p>
+                <div class="delete-actions">
+                    <button class="btn btn-secondary" onclick="closeDeleteModal()">取消</button>
+                    <button class="btn btn-danger" onclick="confirmDelete()">确认删除</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let token = localStorage.getItem('token');
+        let currentRecordToDelete = null;
+
+        if (!token) {
+            window.location.href = '/login';
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            loadUserInfo();
+            loadRecords();
+
+            // 设置今天为默认日期
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('recordDate').value = today;
+
+            // 监听表单提交
+            document.getElementById('recordForm').addEventListener('submit', function (e) {
+                e.preventDefault();
+                saveRecord();
+            });
+        });
+
+        async function loadUserInfo() {
+            try {
+                const userStr = localStorage.getItem('user');
+                if (userStr) {
+                    const user = JSON.parse(userStr);
+                    document.getElementById('user-name').textContent = user.full_name || user.username;
+                }
+            } catch (e) {
+                console.error('加载用户信息错误:', e);
+            }
+        }
+
+        async function loadRecords() {
+            const container = document.getElementById('records-container');
+            container.innerHTML = '<div class="loading"><p>加载健康记录...</p></div>';
+
+            try {
+                const days = document.getElementById('timeFilter').value;
+                const url = days === 'all' ? '/api/health-records?days=3650' : `/api/health-records?days=${days}`;
+
+                const response = await fetch(url, {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+
+                const data = await response.json();
+
+                if (data.success && data.records && data.records.length > 0) {
+                    let html = '<div class="records-list">';
+
+                    data.records.forEach(record => {
+                        const recordDate = new Date(record.record_date).toLocaleDateString('zh-CN');
+
+                        html += `
+                            <div class="record-item" id="record-${record.record_id}">
+                                <div class="record-header">
+                                    <div class="record-date">${recordDate}</div>
+                                    <div class="record-actions">
+                                        <button class="action-btn edit" onclick="editRecord(${record.record_id})">编辑</button>
+                                        <button class="action-btn delete" onclick="showDeleteModal(${record.record_id})">删除</button>
+                                    </div>
+                                </div>
+                                <div class="record-details">
+                                    <div class="detail-item">
+                                        <div class="detail-label">体重</div>
+                                        <div class="detail-value">${record.weight ? record.weight + ' kg' : '<span class="empty-value">未记录</span>'}</div>
+                                    </div>
+                                    <div class="detail-item">
+                                        <div class="detail-label">血压</div>
+                                        <div class="detail-value">${record.systolic_pressure ? record.systolic_pressure + '/' + (record.diastolic_pressure || '') + ' mmHg' : '<span class="empty-value">未记录</span>'}</div>
+                                    </div>
+                                    <div class="detail-item">
+                                        <div class="detail-label">心率</div>
+                                        <div class="detail-value">${record.heart_rate ? record.heart_rate + ' bpm' : '<span class="empty-value">未记录</span>'}</div>
+                                    </div>
+                                    <div class="detail-item">
+                                        <div class="detail-label">睡眠</div>
+                                        <div class="detail-value">${record.sleep_hours ? record.sleep_hours + ' 小时' : '<span class="empty-value">未记录</span>'}</div>
+                                    </div>
+                                </div>
+                                ${record.notes ? `
+                                    <div class="notes">
+                                        <div class="notes-label">备注</div>
+                                        <div>${record.notes}</div>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        `;
+                    });
+
+                    html += '</div>';
+                    container.innerHTML = html;
+                } else {
+                    container.innerHTML = '<div class="no-data"><p>暂无健康记录</p><p>点击"添加新记录"按钮开始记录</p></div>';
+                }
+            } catch (error) {
+                console.error('加载记录错误:', error);
+                container.innerHTML = '<div class="error"><p>加载记录失败，请重试</p></div>';
+            }
+        }
+
+        function showAddModal() {
+            document.getElementById('modalTitle').textContent = '添加健康记录';
+            document.getElementById('recordId').value = '';
+
+            // 重置表单
+            document.getElementById('recordForm').reset();
+
+            // 设置今天为默认日期
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('recordDate').value = today;
+
+            document.getElementById('recordModal').style.display = 'block';
+        }
+
+        async function editRecord(recordId) {
+            try {
+                const response = await fetch(`/api/health-records?days=3650`, {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+
+                const data = await response.json();
+
+                if (data.success && data.records) {
+                    const record = data.records.find(r => r.record_id === recordId);
+
+                    if (record) {
+                        document.getElementById('modalTitle').textContent = '编辑健康记录';
+                        document.getElementById('recordId').value = record.record_id;
+
+                        // 格式化日期
+                        const recordDate = new Date(record.record_date);
+                        const formattedDate = recordDate.toISOString().split('T')[0];
+
+                        document.getElementById('recordDate').value = formattedDate;
+                        document.getElementById('weight').value = record.weight || '';
+                        document.getElementById('systolicPressure').value = record.systolic_pressure || '';
+                        document.getElementById('diastolicPressure').value = record.diastolic_pressure || '';
+                        document.getElementById('heartRate').value = record.heart_rate || '';
+                        document.getElementById('sleepHours').value = record.sleep_hours || '';
+                        document.getElementById('notes').value = record.notes || '';
+
+                        document.getElementById('recordModal').style.display = 'block';
+
+                        // 滚动到顶部
+                        const formContainer = document.querySelector('.form-container');
+                        if (formContainer) {
+                            formContainer.scrollTop = 0;
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('获取记录详情错误:', error);
+                alert('获取记录详情失败');
+            }
+        }
+
+        async function saveRecord() {
+            const recordId = document.getElementById('recordId').value;
+            const recordDate = document.getElementById('recordDate').value;
+            const weight = document.getElementById('weight').value;
+            const systolicPressure = document.getElementById('systolicPressure').value;
+            const diastolicPressure = document.getElementById('diastolicPressure').value;
+            const heartRate = document.getElementById('heartRate').value;
+            const sleepHours = document.getElementById('sleepHours').value;
+            const notes = document.getElementById('notes').value;
+
+            // 验证必填字段
+            if (!recordDate) {
+                alert('请填写记录日期');
+                document.getElementById('recordDate').focus();
+                return;
+            }
+
+            const recordData = {
+                record_date: recordDate,
+                weight: weight ? parseFloat(weight) : null,
+                systolic_pressure: systolicPressure ? parseInt(systolicPressure) : null,
+                diastolic_pressure: diastolicPressure ? parseInt(diastolicPressure) : null,
+                heart_rate: heartRate ? parseInt(heartRate) : null,
+                sleep_hours: sleepHours ? parseFloat(sleepHours) : null,
+                notes: notes
+            };
+
+            try {
+                const url = '/api/health-record';
+                const method = 'POST';
+
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify(recordData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert('记录保存成功！');
+                    closeModal();
+                    loadRecords();
+                } else {
+                    alert('保存失败: ' + result.message);
+                }
+            } catch (error) {
+                console.error('保存记录错误:', error);
+                alert('保存记录失败');
+            }
+        }
+
+        function showDeleteModal(recordId) {
+            currentRecordToDelete = recordId;
+            document.getElementById('deleteModal').style.display = 'block';
+        }
+
+        function closeDeleteModal() {
+            currentRecordToDelete = null;
+            document.getElementById('deleteModal').style.display = 'none';
+        }
+
+        async function confirmDelete() {
+            if (!currentRecordToDelete) return;
+
+            try {
+                const response = await fetch('/api/health-record', {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify({
+                        record_id: currentRecordToDelete
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert('记录删除成功！');
+
+                    // 从界面移除该记录
+                    const recordElement = document.getElementById(`record-${currentRecordToDelete}`);
+                    if (recordElement) {
+                        recordElement.remove();
+                    }
+
+                    // 检查是否还有记录
+                    const recordsContainer = document.getElementById('records-container');
+                    const recordsList = recordsContainer.querySelector('.records-list');
+                    if (recordsList && recordsList.children.length === 0) {
+                        recordsContainer.innerHTML = '<div class="no-data"><p>暂无健康记录</p><p>点击"添加新记录"按钮开始记录</p></div>';
+                    }
+                } else {
+                    alert('删除失败: ' + result.message);
+                }
+            } catch (error) {
+                console.error('删除记录错误:', error);
+                alert('删除记录失败');
+            } finally {
+                closeDeleteModal();
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('recordModal').style.display = 'none';
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '/login';
+        }
+
+        // 点击模态框外部关闭
+        window.onclick = function (event) {
+            const modal = document.getElementById('recordModal');
+            const deleteModal = document.getElementById('deleteModal');
+
+            if (event.target === modal) {
+                closeModal();
+            }
+            if (event.target === deleteModal) {
+                closeDeleteModal();
+            }
+        }
+
+        // ESC键关闭模态框
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                closeModal();
+                closeDeleteModal();
+            }
+        });
+    </script>
+</body>
+
+</html>

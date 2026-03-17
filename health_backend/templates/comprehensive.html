@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>综合管理 - 健康管理系统</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .header {
+            background: white;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4CAF50;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logout-btn {
+            padding: 8px 16px;
+            background: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .nav-btn {
+            padding: 12px 24px;
+            background: #e8f5e9;
+            color: #4CAF50;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .nav-btn.active {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        h3 {
+            color: #4CAF50;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 10px;
+        }
+
+        h4 {
+            color: #4CAF50;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .section {
+            display: block;
+        }
+
+        .tab-nav {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            background: #e8f5e9;
+            color: #4CAF50;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .tab-btn.active {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #4CAF50;
+        }
+
+        .stat-title {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-weight: bold;
+            font-size: 24px;
+            color: #333;
+        }
+
+        .stat-unit {
+            font-size: 14px;
+            color: #888;
+            margin-left: 5px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .data-table th {
+            background: #f8f9fa;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .action-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-secondary {
+            background: #2196F3;
+        }
+
+        .btn-danger {
+            background: #f44336;
+        }
+
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 12px;
+            margin-right: 5px;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        select,
+        input {
+            padding: 8px 16px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            min-width: 120px;
+        }
+
+        .form-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        .btn-cancel {
+            background: #ccc;
+            color: #333;
+        }
+
+        .message {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .info {
+            background: #e3f2fd;
+            color: #0d47a1;
+            border: 1px solid #bbdefb;
+        }
+
+        .no-data {
+            text-align: center;
+            color: #999;
+            padding: 40px;
+            font-style: italic;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        mark {
+            background-color: #ffeb3b;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+
+        #exercise-chart-container {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+            margin-bottom: 20px;
+        }
+
+        #exercise-chart {
+            height: 300px;
+            width: 100%;
+        }
+
+        #medical-search-stats {
+            background: #e3f2fd;
+            border-left-color: #2196F3;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <div class="logo">🏥 个人健康管理系统</div>
+        <div class="user-info">
+            <span id="user-name">用户</span>
+            <button class="logout-btn" onclick="logout()">退出登录</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- 消息提示 -->
+        <div id="message" class="message"></div>
+
+        <div class="nav">
+            <button class="nav-btn" onclick="window.location.href='/dashboard'">主页</button>
+            <button class="nav-btn" onclick="window.location.href='/charts'">健康图表</button>
+            <button class="nav-btn" onclick="window.location.href='/records'">健康记录</button>
+            <button class="nav-btn" onclick="window.location.href='/report'">健康报告</button>
+            <button class="nav-btn active" onclick="window.location.href='/comprehensive'">综合管理</button>
+            <button class="nav-btn" onclick="window.location.href='/profile'">个人资料</button>
+        </div>
+
+        <!-- 标签导航 -->
+        <div class="tab-nav">
+            <button class="tab-btn active" onclick="showTab('overview', event)">综合概览</button>
+            <button class="tab-btn" onclick="showTab('diet', event)">饮食管理</button>
+            <button class="tab-btn" onclick="showTab('exercise', event)">运动管理</button>
+            <button class="tab-btn" onclick="showTab('medical', event)">医疗记录</button>
+        </div>
+
+        <!-- 综合概览 -->
+        <div id="overview-section" class="section">
+            <div class="card">
+                <h3>📊 健康综合概览</h3>
+                <div class="action-bar">
+                    <button class="btn" onclick="loadOverview()">刷新数据</button>
+                </div>
+                <div id="overview-content" class="loading">
+                    <p>加载综合概览数据...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 饮食管理 -->
+        <div id="diet-section" class="section hidden">
+            <div class="card">
+                <h3>🍎 饮食管理</h3>
+                <div class="filter-bar">
+                    <span>时间段：</span>
+                    <select id="diet-days">
+                        <option value="7">7天</option>
+                        <option value="30" selected>30天</option>
+                        <option value="90">90天</option>
+                    </select>
+                    <button class="btn" onclick="loadDietData()">查询</button>
+                    <button class="btn btn-secondary" onclick="showAddDietForm()">添加记录</button>
+                </div>
+                <div id="diet-content" class="loading">
+                    <p>加载饮食数据...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 运动管理 -->
+        <div id="exercise-section" class="section hidden">
+            <div class="card">
+                <h3>🏃 运动管理</h3>
+                <div class="filter-bar">
+                    <span>时间段：</span>
+                    <select id="exercise-days">
+                        <option value="7">7天</option>
+                        <option value="30" selected>30天</option>
+                        <option value="90">90天</option>
+                        <option value="all">全部</option>
+                    </select>
+                    <span>运动类型：</span>
+                    <select id="exercise-type-filter">
+                        <option value="">全部类型</option>
+                        <option value="跑步">跑步</option>
+                        <option value="游泳">游泳</option>
+                        <option value="骑行">骑行</option>
+                        <option value="健身">健身</option>
+                        <option value="瑜伽">瑜伽</option>
+                        <option value="其他">其他</option>
+                    </select>
+                    <button class="btn" onclick="loadExerciseData()">查询</button>
+                    <button class="btn" onclick="generateExerciseSummary()">生成汇总</button>
+                    <button class="btn btn-secondary" onclick="showAddExerciseForm()">添加记录</button>
+                </div>
+
+                <div id="exercise-summary" class="stat-grid" style="display: none; margin-bottom: 20px;">
+                    <div class="stat-card">
+                        <div class="stat-title">总运动时长</div>
+                        <div class="stat-value" id="total-duration">0<span class="stat-unit">分钟</span></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-title">总消耗热量</div>
+                        <div class="stat-value" id="total-calories">0<span class="stat-unit">千卡</span></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-title">运动天数</div>
+                        <div class="stat-value" id="exercise-days-count">0<span class="stat-unit">天</span></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-title">平均强度</div>
+                        <div class="stat-value" id="avg-intensity">-</div>
+                    </div>
+                </div>
+
+                <div id="exercise-chart-container" style="margin-bottom: 20px; display: none;">
+                    <h4>🏃 运动类型分布</h4>
+                    <div id="exercise-chart" style="height: 300px; width: 100%;"></div>
+                </div>
+
+                <div id="exercise-content" class="loading">
+                    <p>加载运动数据...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 医疗记录 -->
+        <div id="medical-section" class="section hidden">
+            <div class="card">
+                <h3>🏥 医疗记录</h3>
+                <div class="filter-bar">
+                    <span>时间段：</span>
+                    <select id="medical-days">
+                        <option value="30">30天</option>
+                        <option value="90" selected>90天</option>
+                        <option value="365">365天</option>
+                        <option value="all">全部</option>
+                    </select>
+                    <span>关键字搜索：</span>
+                    <input type="text" id="medical-keyword" placeholder="症状、诊断、医院..." style="flex: 2;">
+                    <button class="btn" onclick="loadMedicalData()">搜索</button>
+                    <button class="btn" onclick="clearMedicalSearch()">清除</button>
+                    <button class="btn btn-secondary" onclick="showAddMedicalForm()">添加记录</button>
+                </div>
+
+                <div id="medical-search-stats" class="stat-card" style="display: none; margin-bottom: 20px;">
+                    <div class="stat-title">搜索结果</div>
+                    <div class="stat-value" id="medical-search-count">0<span class="stat-unit">条记录</span></div>
+                    <div style="font-size: 12px; color: #666; margin-top: 5px;">关键词: <span id="current-keyword"></span>
+                    </div>
+                </div>
+
+                <div id="medical-content" class="loading">
+                    <p>加载医疗数据...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 添加饮食记录表单 -->
+        <div id="diet-form-container" class="hidden">
+            <div class="form-container">
+                <h3 id="diet-form-title">🍎 添加饮食记录</h3>
+                <input type="hidden" id="diet-id">
+                <div class="form-group">
+                    <label>用餐时间 *</label>
+                    <input type="datetime-local" id="diet-meal-time" required>
+                </div>
+                <div class="form-group">
+                    <label>餐次类型 *</label>
+                    <select id="diet-meal-type" required>
+                        <option value="早餐">早餐</option>
+                        <option value="午餐">午餐</option>
+                        <option value="晚餐">晚餐</option>
+                        <option value="加餐">加餐</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>食物名称 *</label>
+                    <input type="text" id="diet-food-name" placeholder="例如：米饭、蔬菜" required>
+                </div>
+                <div class="form-group">
+                    <label>食物分类 *</label>
+                    <select id="diet-food-category" required>
+                        <option value="主食">主食</option>
+                        <option value="蔬菜">蔬菜</option>
+                        <option value="水果">水果</option>
+                        <option value="蛋白质">蛋白质</option>
+                        <option value="零食">零食</option>
+                        <option value="其他">其他</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>份量 *</label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="number" id="diet-quantity" value="1" min="0.1" step="0.1" required
+                            style="flex: 2;">
+                        <select id="diet-unit" required style="flex: 1;">
+                            <option value="份">份</option>
+                            <option value="克">克</option>
+                            <option value="碗">碗</option>
+                            <option value="个">个</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>热量 (千卡) *</label>
+                    <input type="number" id="diet-calories" value="0" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label>备注</label>
+                    <textarea id="diet-notes" placeholder="其他信息..."></textarea>
+                </div>
+                <div class="form-buttons">
+                    <button class="btn" onclick="submitDietRecord()">提交</button>
+                    <button class="btn btn-cancel" onclick="hideForm('diet-form-container')">取消</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 添加运动记录表单 -->
+        <div id="exercise-form-container" class="hidden">
+            <div class="form-container">
+                <h3 id="exercise-form-title">🏃 添加运动记录</h3>
+                <input type="hidden" id="exercise-id">
+                <div class="form-group">
+                    <label>运动日期 *</label>
+                    <input type="date" id="exercise-date" required>
+                </div>
+                <div class="form-group">
+                    <label>运动类型 *</label>
+                    <select id="exercise-type" required>
+                        <option value="跑步">跑步</option>
+                        <option value="游泳">游泳</option>
+                        <option value="骑行">骑行</option>
+                        <option value="健身">健身</option>
+                        <option value="瑜伽">瑜伽</option>
+                        <option value="其他">其他</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>时长 (分钟) *</label>
+                    <input type="number" id="exercise-duration" value="30" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label>消耗热量 (千卡)</label>
+                    <input type="number" id="exercise-calories" placeholder="例如：300" min="0">
+                </div>
+                <div class="form-group">
+                    <label>强度 *</label>
+                    <select id="exercise-intensity" required>
+                        <option value="低">低</option>
+                        <option value="中" selected>中</option>
+                        <option value="高">高</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>备注</label>
+                    <textarea id="exercise-notes" placeholder="运动感受、地点等..."></textarea>
+                </div>
+                <div class="form-buttons">
+                    <button class="btn" onclick="submitExerciseRecord()">提交</button>
+                    <button class="btn btn-cancel" onclick="hideForm('exercise-form-container')">取消</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 添加医疗记录表单 -->
+        <div id="medical-form-container" class="hidden">
+            <div class="form-container">
+                <h3 id="medical-form-title">🏥 添加医疗记录</h3>
+                <input type="hidden" id="medical-id">
+                <div class="form-group">
+                    <label>记录日期 *</label>
+                    <input type="date" id="medical-date" required>
+                </div>
+                <div class="form-group">
+                    <label>记录类型 *</label>
+                    <select id="medical-type" required>
+                        <option value="就诊">就诊</option>
+                        <option value="检查">检查</option>
+                        <option value="手术">手术</option>
+                        <option value="用药">用药</option>
+                        <option value="体检">体检</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>医院名称</label>
+                    <input type="text" id="medical-hospital" placeholder="医院名称">
+                </div>
+                <div class="form-group">
+                    <label>症状描述</label>
+                    <textarea id="medical-symptoms" placeholder="症状描述..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>诊断结果</label>
+                    <textarea id="medical-diagnosis" placeholder="医生诊断结果..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>备注</label>
+                    <textarea id="medical-notes" placeholder="其他信息..."></textarea>
+                </div>
+                <div class="form-buttons">
+                    <button class="btn" onclick="submitMedicalRecord()">提交</button>
+                    <button class="btn btn-cancel" onclick="hideForm('medical-form-container')">取消</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let token = localStorage.getItem('token');
+
+        if (!token) {
+            window.location.href = '/login';
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            loadUserInfo();
+            loadOverview();
+
+            // 设置默认日期
+            const today = new Date().toISOString().split('T')[0];
+            const now = new Date();
+            const timeStr = now.toTimeString().split(' ')[0].substring(0, 5);
+            const defaultTime = today + 'T' + timeStr;
+
+            document.getElementById('diet-meal-time').value = defaultTime;
+            document.getElementById('exercise-date').value = today;
+            document.getElementById('medical-date').value = today;
+        });
+
+        async function loadUserInfo() {
+            try {
+                const userStr = localStorage.getItem('user');
+                if (userStr) {
+                    const user = JSON.parse(userStr);
+                    document.getElementById('user-name').textContent = user.full_name || user.username;
+                }
+            } catch (e) {
+                console.error('加载用户信息错误:', e);
+            }
+        }
+
+        function showMessage(type, text) {
+            const msg = document.getElementById('message');
+            msg.className = 'message ' + type;
+            msg.textContent = text;
+            msg.style.display = 'block';
+            setTimeout(() => msg.style.display = 'none', 3000);
+        }
+
+        function showTab(tabName, e) {
+            // 隐藏所有标签内容
+            document.querySelectorAll('[id$="-section"]').forEach(section => {
+                section.classList.add('hidden');
+            });
+
+            // 隐藏所有表单
+            document.querySelectorAll('[id$="-form-container"]').forEach(form => {
+                form.classList.add('hidden');
+            });
+
+            // 移除所有标签按钮的active类
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // 显示选中的标签内容
+            const targetSection = document.getElementById(tabName + '-section');
+            if (targetSection) {
+                targetSection.classList.remove('hidden');
+            }
+
+            // 激活点击的标签按钮
+            if (e && e.target) {
+                e.target.classList.add('active');
+            }
+
+            // 加载对应的数据
+            switch (tabName) {
+                case 'overview':
+                    loadOverview();
+                    break;
+                case 'diet':
+                    loadDietData();
+                    break;
+                case 'exercise':
+                    loadExerciseData();
+                    break;
+                case 'medical':
+                    loadMedicalData();
+                    break;
+            }
+        }
+
+        async function loadOverview() {
+            try {
+                const response = await fetch('/api/comprehensive-stats', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+
+                const data = await response.json();
+                const container = document.getElementById('overview-content');
+
+                if (data.success) {
+                    const stats = data.stats;
+                    let html = '<div class="stat-grid">';
+
+                    // 健康统计
+                    if (stats.health) {
+                        html += `
+                            <div class="stat-card">
+                                <div class="stat-title">健康记录总数</div>
+                                <div class="stat-value">${stats.health.total_records || 0}<span class="stat-unit">条</span></div>
+                            </div>
+                        `;
+                    }
+
+                    // 饮食统计
+                    if (stats.diet_count > 0) {
+                        html += `
+                            <div class="stat-card">
+                                <div class="stat-title">饮食记录</div>
+                                <div class="stat-value">${stats.diet_count}<span class="stat-unit">条</span></div>
+                            </div>
+                        `;
+                    }
+
+                    // 运动统计
+                    if (stats.exercise_count > 0) {
+                        html += `
+                            <div class="stat-card">
+                                <div class="stat-title">运动记录</div>
+                                <div class="stat-value">${stats.exercise_count}<span class="stat-unit">条</span></div>
+                            </div>
+                        `;
+                    }
+
+                    // 医疗统计
+                    if (stats.medical_count > 0) {
+                        html += `
+                            <div class="stat-card">
+                                <div class="stat-title">医疗记录</div>
+                                <div class="stat-value">${stats.medical_count}<span class="stat-unit">条</span></div>
+                            </div>
+                        `;
+                    }
+
+                    html += '</div>';
+                    container.innerHTML = html;
+                } else {
+                    container.innerHTML = '<div class="no-data">暂无数据</div>';
+                }
+            } catch (error) {
+                console.error('加载概览错误:', error);
+                document.getElementById('overview-content').innerHTML = '<div class="error">加载失败</div>';
+            }
+        }
+
+        async function loadDietData() {
+            const days = document.getElementById('diet-days').value;
+            const container = document.getElementById('diet-content');
+            container.innerHTML = '<div class="loading"><p>加载饮食数据...</p></div>';
+
+            try {
+                const response = await fetch(`/api/diet-records?days=${days}`, {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+
+                const data = await response.json();
+
+                if (data.success && data.records && data.records.length > 0) {
+                    let html = '<table class="data-table">';
+                    html += '<tr><th>用餐时间</th><th>餐次</th><th>食物名称</th><th>份量</th><th>热量</th><th>备注</th><th>操作</th></tr>';
+
+                    data.records.forEach(record => {
+                        // 修复日期时间显示
+                        let mealTime = '-';
+                        if (record.meal_time) {
+                            try {
+                                const dt = new Date(record.meal_time);
+                                mealTime = dt.toLocaleString('zh-CN', {
+                                    year: 'numeric',
+                                    month: '2-digit',
+                                    day: '2-digit',
+                                    hour: '2-digit',
+                                    minute: '2-digit'
+                                });
+                            } catch (e) {
+                                mealTime = record.meal_time;
+                            }
+                        }
+
+                        html += `<tr>
+                            <td>${mealTime}</td>
+                            <td>${record.meal_type || '-'}</td>
+                            <td>${record.food_name || '-'}</td>
+                            <td>${record.quantity || 1} ${record.unit || '份'}</td>
+                            <td>${record.calories || '0'}千卡</td>
+                            <td>${record.notes ? (record.notes.length > 20 ? record.notes.substring(0, 20) + '...' : record.notes) : '-'}</td>
+                            <td>
+                                <button class="btn btn-sm" onclick="editDietRecord(${record.diet_id})">编辑</button>
+                                <button class="btn btn-danger btn-sm" onclick="deleteDietRecord(${record.diet_id})">删除</button>
+                            </td>
+                        </tr>`;
+                    });
+
+                    html += '</table>';
+                    container.innerHTML = html;
+                } else {
+                    container.innerHTML = '<div class="no-data">暂无饮食记录</div>';
+                }
+            } catch (error) {
+                console.error('加载饮食数据错误:', error);
+                container.innerHTML = '<div class="error">加载失败</div>';
+            }
+        }
+
+        async function loadExerciseData() {
+            const days = document.getElementById('exercise-days').value;
+            const exerciseType = document.getElementById('exercise-type-filter').value;
+            const container = document.getElementById('exercise-content');
+
+            container.innerHTML = '<div class="loading"><p>加载运动数据...</p></div>';
+
+            try {
+                // 构造查询参数
+                let url = `/api/exercise-records?days=${days}`;
+                if (exerciseType) {
+                    url += `&exercise_type=${encodeURIComponent(exerciseType)}`;
+                }
+
+                const response = await fetch(url, {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+
+                const data = await response.json();
+
+                if (data.success && data.records && data.records.length > 0) {
+                    let html = '<table class="data-table">';
+                    html += '<tr><th>日期</th><th>运动类型</th><th>时长(分)</th><th>消耗热量</th><th>强度</th><th>备注</th><th>操作</th></tr>';
+
+                    data.records.forEach(record => {
+                        html += `<tr>
+                            <td>${record.exercise_date || '-'}</td>
+                            <td><strong>${record.exercise_type || '-'}</strong></td>
+                            <td>${record.duration_minutes || '-'}</td>
+                            <td>${record.calories_burned || '-'}</td>
+                            <td>${record.intensity || '-'}</td>
+                            <td>${record.notes ? (record.notes.length > 20 ? record.notes.substring(0, 20) + '...' : record.notes) : '-'}</td>
+                            <td>
+                                <button class="btn btn-sm" onclick="editExerciseRecord(${record.exercise_id})">编辑</button>
+                                <button class="btn btn-danger btn-sm" onclick="deleteExerciseRecord(${record.exercise_id})">删除</button>
+                            </td>
+                        </tr>`;
+                    });
+
+                    html += '</table>';
+                    container.innerHTML = html;
+                } else {
+                    container.innerHTML = '<div class="no-data">暂无运动记录</div>';
+                }
+
+                // 隐藏汇总区域
+                document.getElementById('exercise-summary').style.display = 'none';
+                document.getElementById('exercise-chart-container').style.display = 'none';
+
+            } catch (error) {
+                console.error('加载运动数据错误:', error);
+                container.innerHTML = '<div class="error">加载失败</div>';
+            }
+        }
+
+        async function generateExerciseSummary() {
+            try {
+                const days = document.getElementById('exercise-days').value;
+                const exerciseType = document.getElementById('exercise-type-filter').value;
+
+                // 先加载数据
+                let url = `/api/exercise-records?days=${days}`;
+                if (exerciseType) {
+                    url += `&exercise_type=${encodeURIComponent(exerciseType)}`;
+                }
+
+                const response = await fetch(url, {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+
+                const data = await response.json();
+
+                if (data.success && data.records && data.records.length > 0) {
+                    // 筛选数据
+                    let filteredRecords = data.records;
+                    if (exerciseType) {
+                        filteredRecords = filteredRecords.filter(record =>
+                            record.exercise_type === exerciseType
+                        );
+                    }
+
+                    if (filteredRecords.length === 0) {
+                        showMessage('info', '没有符合条件的运动记录');
+                        return;
+                    }
+
+                    // 计算统计信息
+                    let totalDuration = 0;
+                    let totalCalories = 0;
+                    let exerciseDays = new Set();
+                    let typeCount = {};
+                    let intensityCount = {
+                        '低': 0,
+                        '中': 0,
+                        '高': 0
+                    };
+
+                    filteredRecords.forEach(record => {
+                        totalDuration += parseInt(record.duration_minutes) || 0;
+                        totalCalories += parseInt(record.calories_burned) || 0;
+                        exerciseDays.add(record.exercise_date);
+
+                        // 统计运动类型
+                        const type = record.exercise_type || '其他';
+                        typeCount[type] = (typeCount[type] || 0) + 1;
+
+                        // 统计强度
+                        const intensity = record.intensity || '中';
+                        intensityCount[intensity] = (intensityCount[intensity] || 0) + 1;
+                    });
+
+                    // 计算平均强度
+                    let avgIntensity = '-';
+                    const totalRecords = filteredRecords.length;
+                    if (totalRecords > 0) {
+                        let intensityScore = 0;
+                        filteredRecords.forEach(record => {
+                            const intensity = record.intensity;
+                            if (intensity === '低') intensityScore += 1;
+                            else if (intensity === '中') intensityScore += 2;
+                            else if (intensity === '高') intensityScore += 3;
+                        });
+                        const avgScore = intensityScore / totalRecords;
+                        if (avgScore < 1.5) avgIntensity = '低';
+                        else if (avgScore < 2.5) avgIntensity = '中';
+                        else avgIntensity = '高';
+                    }
+
+                    // 更新显示
+                    document.getElementById('total-duration').textContent = totalDuration;
+                    document.getElementById('total-calories').textContent = totalCalories;
+                    document.getElementById('exercise-days-count').textContent = exerciseDays.size;
+                    document.getElementById('avg-intensity').textContent = avgIntensity;
+
+                    // 显示汇总区域
+                    document.getElementById('exercise-summary').style.display = 'grid';
+
+                    // 生成运动类型分布图表
+                    generateExerciseTypeChart(typeCount);
+
+                    showMessage('success', `已生成汇总：${filteredRecords.length}条记录`);
+                } else {
+                    showMessage('info', '暂无运动记录');
+                }
+            } catch (error) {
+                console.error('生成运动汇总错误:', error);
+                showMessage('error', '生成汇总失败');
+            }
+        }
+
+        function generateExerciseTypeChart(typeCount) {
+            try {
+                // 清理现有图表
+                const chartContainer = document.getElementById('exercise-chart-container');
+                chartContainer.style.display = 'block';
+                const chartDiv = document.getElementById('exercise-chart');
+                chartDiv.innerHTML = '';
+
+                // 准备数据
+                const types = Object.keys(typeCount);
+                const counts = Object.values(typeCount);
+
+                if (types.length === 0) {
+                    chartDiv.innerHTML = '<div class="no-data">暂无数据</div>';
+                    return;
+                }
+
+                // 创建简单的条形图
+                const maxCount = Math.max(...counts);
+                const barHeight = 40;
+                const chartHeight = types.length * barHeight + 50;
+
+                let svg = `<svg width="100%" height="${chartHeight}" viewBox="0 0 600 ${chartHeight}">`;
+
+                types.forEach((type, index) => {
+                    const count = counts[index];
+                    const barWidth = (count / maxCount) * 400;
+                    const y = index * barHeight + 30;
+
+                    svg += `
+                        <g>
+                            <text x="10" y="${y + barHeight / 2}" fill="#333" font-size="14" alignment-baseline="middle">${type}</text>
+                            <rect x="120" y="${y}" width="${barWidth}" height="30" fill="#4CAF50" rx="4" ry="4"></rect>
+                            <text x="${130 + barWidth}" y="${y + barHeight / 2}" fill="#666" font-size="12" alignment-baseline="middle" dx="10">${count}次</text>
+                        </g>
+                    `;
+                });
+
+                svg += '</svg>';
+                chartDiv.innerHTML = svg;
+
+            } catch (error) {
+                console.error('生成图表错误:', error);
+                document.getElementById('exercise-chart').innerHTML = '<div class="error">图表生成失败</div>';
+            }
+        }
+
+        async function loadMedicalData() {
+            const days = document.getElementById('medical-days').value;
+            const keyword = document.getElementById('medical-keyword').value.trim();
+            const container = document.getElementById('medical-content');
+            const statsContainer = document.getElementById('medical-search-stats');
+            const searchCount = document.getElementById('medical-search-count');
+            const currentKeyword = document.getElementById('current-keyword');
+
+            container.innerHTML = '<div class="loading"><p>加载医疗数据...</p></div>';
+            statsContainer.style.display = 'none';
+
+            try {
+                // 构造查询参数
+                let url = `/api/medical-records?days=${days}`;
+                if (keyword) {
+                    url += `&keyword=${encodeURIComponent(keyword)}`;
+                }
+
+                const response = await fetch(url, {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+
+                const data = await response.json();
+
+                if (data.success && data.records && data.records.length > 0) {
+                    // 显示搜索结果统计
+                    if (keyword) {
+                        searchCount.textContent = data.records.length;
+                        currentKeyword.textContent = keyword;
+                        statsContainer.style.display = 'block';
+                    }
+
+                    let html = '<table class="data-table">';
+                    html += '<tr><th>日期</th><th>类型</th><th>医院</th><th>症状</th><th>诊断</th><th>备注</th><th>操作</th></tr>';
+
+                    data.records.forEach(record => {
+                        // 高亮显示关键词
+                        let symptoms = record.symptoms || '-';
+                        let diagnosis = record.diagnosis || '-';
+                        let hospital = record.hospital_name || '-';
+
+                        if (keyword) {
+                            const highlight = (text) => {
+                                if (!text || text === '-') return text;
+                                const regex = new RegExp(`(${keyword})`, 'gi');
+                                return text.replace(regex, '<mark>$1</mark>');
+                            };
+
+                            symptoms = highlight(symptoms);
+                            diagnosis = highlight(diagnosis);
+                            hospital = highlight(hospital);
+                        }
+
+                        html += `<tr>
+                            <td>${record.record_date || '-'}</td>
+                            <td>${record.record_type || '-'}</td>
+                            <td>${hospital}</td>
+                            <td>${symptoms}</td>
+                            <td>${diagnosis}</td>
+                            <td>${record.notes ? (record.notes.length > 20 ? record.notes.substring(0, 20) + '...' : record.notes) : '-'}</td>
+                            <td>
+                                <button class="btn btn-sm" onclick="editMedicalRecord(${record.medical_id})">详情</button>
+                                <button class="btn btn-danger btn-sm" onclick="deleteMedicalRecord(${record.medical_id})">删除</button>
+                            </td>
+                        </tr>`;
+                    });
+
+                    html += '</table>';
+                    container.innerHTML = html;
+                } else {
+                    if (keyword) {
+                        container.innerHTML = `<div class="no-data">未找到包含"${keyword}"的医疗记录</div>`;
+                    } else {
+                        container.innerHTML = '<div class="no-data">暂无医疗记录</div>';
+                    }
+                }
+            } catch (error) {
+                console.error('加载医疗数据错误:', error);
+                container.innerHTML = '<div class="error">加载失败</div>';
+            }
+        }
+
+        // 清除医疗搜索
+        function clearMedicalSearch() {
+            document.getElementById('medical-keyword').value = '';
+            document.getElementById('medical-search-stats').style.display = 'none';
+            loadMedicalData();
+        }
+
+        // 表单显示/隐藏函数
+        function showAddDietForm() {
+            resetDietForm();
+            document.getElementById('diet-form-title').textContent = '🍎 添加饮食记录';
+            document.getElementById('diet-id').value = '';
+            document.getElementById('diet-form-container').classList.remove('hidden');
+        }
+
+        function showAddExerciseForm() {
+            resetExerciseForm();
+            document.getElementById('exercise-form-title').textContent = '🏃 添加运动记录';
+            document.getElementById('exercise-id').value = '';
+            document.getElementById('exercise-form-container').classList.remove('hidden');
+        }
+
+        function showAddMedicalForm() {
+            resetMedicalForm();
+            document.getElementById('medical-form-title').textContent = '🏥 添加医疗记录';
+            document.getElementById('medical-id').value = '';
+            document.getElementById('medical-form-container').classList.remove('hidden');
+        }
+
+        function hideForm(formId) {
+            document.getElementById(formId).classList.add('hidden');
+        }
+
+        function resetDietForm() {
+            const today = new Date().toISOString().split('T')[0];
+            const now = new Date();
+            const timeStr = now.toTimeString().split(' ')[0].substring(0, 5);
+            document.getElementById('diet-meal-time').value = today + 'T' + timeStr;
+            document.getElementById('diet-meal-type').value = '早餐';
+            document.getElementById('diet-food-name').value = '';
+            document.getElementById('diet-food-category').value = '主食';
+            document.getElementById('diet-quantity').value = '1';
+            document.getElementById('diet-unit').value = '份';
+            document.getElementById('diet-calories').value = '0';
+            document.getElementById('diet-notes').value = '';
+        }
+
+        function resetExerciseForm() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('exercise-date').value = today;
+            document.getElementById('exercise-type').value = '跑步';
+            document.getElementById('exercise-duration').value = '30';
+            document.getElementById('exercise-calories').value = '';
+            document.getElementById('exercise-intensity').value = '中';
+            document.getElementById('exercise-notes').value = '';
+        }
+
+        function resetMedicalForm() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('medical-date').value = today;
+            document.getElementById('medical-type').value = '就诊';
+            document.getElementById('medical-hospital').value = '';
+            document.getElementById('medical-symptoms').value = '';
+            document.getElementById('medical-diagnosis').value = '';
+            document.getElementById('medical-notes').value = '';
+        }
+
+        // 编辑记录函数 - 修复API调用路径
+        async function editDietRecord(dietId) {
+            try {
+                // 修复：正确的API路径
+                const response = await fetch(`/api/diet-record-detail?id=${dietId}`, {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+
+                const data = await response.json();
+
+                if (data.success && data.record) {
+                    const record = data.record;
+
+                    // 格式化日期时间
+                    let mealTime = '';
+                    if (record.meal_time) {
+                        try {
+                            const dt = new Date(record.meal_time);
+                            mealTime = dt.toISOString().slice(0, 16);
+                        } catch (e) {
+                            mealTime = '';
+                        }
+                    }
+
+                    document.getElementById('diet-id').value = record.diet_id;
+                    document.getElementById('diet-meal-time').value = mealTime;
+                    document.getElementById('diet-meal-type').value = record.meal_type || '早餐';
+                    document.getElementById('diet-food-name').value = record.food_name || '';
+                    document.getElementById('diet-food-category').value = record.food_category || '主食';
+                    document.getElementById('diet-quantity').value = record.quantity || 1;
+                    document.getElementById('diet-unit').value = record.unit || '份';
+                    document.getElementById('diet-calories').value = record.calories || 0;
+                    document.getElementById('diet-notes').value = record.notes || '';
+
+                    document.getElementById('diet-form-title').textContent = '🍎 编辑饮食记录';
+                    document.getElementById('diet-form-container').classList.remove('hidden');
+                } else {
+                    showMessage('error', data.message || '获取记录失败');
+                }
+            } catch (error) {
+                console.error('编辑饮食记录错误:', error);
+                showMessage('error', '获取记录失败: ' + error.message);
+            }
+        }
+
+        async function editExerciseRecord(exerciseId) {
+            try {
+                const response = await fetch(`/api/exercise-record-detail?id=${exerciseId}`, {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+
+                const data = await response.json();
+
+                if (data.success && data.record) {
+                    const record = data.record;
+
+                    document.getElementById('exercise-id').value = record.exercise_id;
+                    document.getElementById('exercise-date').value = record.exercise_date || '';
+                    document.getElementById('exercise-type').value = record.exercise_type || '跑步';
+                    document.getElementById('exercise-duration').value = record.duration_minutes || 30;
+                    document.getElementById('exercise-calories').value = record.calories_burned || '';
+                    document.getElementById('exercise-intensity').value = record.intensity || '中';
+                    document.getElementById('exercise-notes').value = record.notes || '';
+
+                    document.getElementById('exercise-form-title').textContent = '🏃 编辑运动记录';
+                    document.getElementById('exercise-form-container').classList.remove('hidden');
+                } else {
+                    showMessage('error', data.message || '获取记录失败');
+                }
+            } catch (error) {
+                console.error('编辑运动记录错误:', error);
+                showMessage('error', '获取记录失败: ' + error.message);
+            }
+        }
+
+        async function editMedicalRecord(medicalId) {
+            try {
+                const response = await fetch(`/api/medical-record-detail?id=${medicalId}`, {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+
+                const data = await response.json();
+
+                if (data.success && data.record) {
+                    const record = data.record;
+
+                    document.getElementById('medical-id').value = record.medical_id;
+                    document.getElementById('medical-date').value = record.record_date || '';
+                    document.getElementById('medical-type').value = record.record_type || '就诊';
+                    document.getElementById('medical-hospital').value = record.hospital_name || '';
+                    document.getElementById('medical-symptoms').value = record.symptoms || '';
+                    document.getElementById('medical-diagnosis').value = record.diagnosis || '';
+                    document.getElementById('medical-notes').value = record.notes || '';
+
+                    document.getElementById('medical-form-title').textContent = '🏥 编辑医疗记录';
+                    document.getElementById('medical-form-container').classList.remove('hidden');
+                } else {
+                    showMessage('error', data.message || '获取记录失败');
+                }
+            } catch (error) {
+                console.error('编辑医疗记录错误:', error);
+                showMessage('error', '获取记录失败: ' + error.message);
+            }
+        }
+
+        // 提交记录函数
+        async function submitDietRecord() {
+            const dietId = document.getElementById('diet-id').value;
+            const mealTime = document.getElementById('diet-meal-time').value;
+            const mealType = document.getElementById('diet-meal-type').value;
+            const foodName = document.getElementById('diet-food-name').value.trim();
+            const foodCategory = document.getElementById('diet-food-category').value;
+            const quantity = document.getElementById('diet-quantity').value;
+            const unit = document.getElementById('diet-unit').value;
+            const calories = document.getElementById('diet-calories').value;
+            const notes = document.getElementById('diet-notes').value.trim();
+
+            if (!mealTime || !mealType || !foodName) {
+                showMessage('error', '请填写必填字段（用餐时间、餐次类型、食物名称）');
+                return;
+            }
+
+            const data = {
+                meal_time: mealTime,
+                meal_type: mealType,
+                food_name: foodName,
+                food_category: foodCategory,
+                quantity: parseFloat(quantity),
+                unit: unit,
+                calories: calories ? parseFloat(calories) : 0,  // 必须有值
+                notes: notes || null
+            };
+
+            if (dietId) {
+                data.diet_id = parseInt(dietId);
+            }
+
+            try {
+                const method = dietId ? 'PUT' : 'POST';
+                const response = await fetch('/api/diet-record', {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showMessage('success', dietId ? '饮食记录更新成功！' : '饮食记录添加成功！');
+                    hideForm('diet-form-container');
+                    loadDietData();
+                    loadOverview();
+                } else {
+                    showMessage('error', result.message || '操作失败');
+                }
+            } catch (error) {
+                console.error('操作饮食记录错误:', error);
+                showMessage('error', '操作失败，请重试: ' + error.message);
+            }
+        }
+
+        async function submitExerciseRecord() {
+            const exerciseId = document.getElementById('exercise-id').value;
+            const exerciseDate = document.getElementById('exercise-date').value;
+            const exerciseType = document.getElementById('exercise-type').value;
+            const duration = document.getElementById('exercise-duration').value;
+            const calories = document.getElementById('exercise-calories').value;
+            const intensity = document.getElementById('exercise-intensity').value;
+            const notes = document.getElementById('exercise-notes').value.trim();
+
+            if (!exerciseDate || !exerciseType || !duration) {
+                showMessage('error', '请填写必填字段（运动日期、类型、时长）');
+                return;
+            }
+
+            const data = {
+                exercise_date: exerciseDate,
+                exercise_type: exerciseType,
+                duration_minutes: parseInt(duration),
+                calories_burned: calories ? parseInt(calories) : null,
+                intensity: intensity,
+                notes: notes || null
+            };
+
+            if (exerciseId) {
+                data.exercise_id = parseInt(exerciseId);
+            }
+
+            try {
+                const method = exerciseId ? 'PUT' : 'POST';
+                const response = await fetch('/api/exercise-record', {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showMessage('success', exerciseId ? '运动记录更新成功！' : '运动记录添加成功！');
+                    hideForm('exercise-form-container');
+                    loadExerciseData();
+                    loadOverview();
+                } else {
+                    showMessage('error', result.message || '操作失败');
+                }
+            } catch (error) {
+                console.error('操作运动记录错误:', error);
+                showMessage('error', '操作失败，请重试: ' + error.message);
+            }
+        }
+
+        async function submitMedicalRecord() {
+            const medicalId = document.getElementById('medical-id').value;
+            const recordDate = document.getElementById('medical-date').value;
+            const recordType = document.getElementById('medical-type').value;
+            const hospitalName = document.getElementById('medical-hospital').value.trim();
+            const symptoms = document.getElementById('medical-symptoms').value.trim();
+            const diagnosis = document.getElementById('medical-diagnosis').value.trim();
+            const notes = document.getElementById('medical-notes').value.trim();
+
+            if (!recordDate || !recordType) {
+                showMessage('error', '请填写必填字段（记录日期、类型）');
+                return;
+            }
+
+            // 验证recordType是否为有效的枚举值
+            const validRecordTypes = ['就诊', '检查', '手术', '用药', '体检'];
+            if (!validRecordTypes.includes(recordType)) {
+                showMessage('error', `记录类型无效，请选择: ${validRecordTypes.join(', ')}`);
+                return;
+            }
+
+            const data = {
+                record_date: recordDate,
+                record_type: recordType,
+                hospital_name: hospitalName || null,
+                symptoms: symptoms || null,
+                diagnosis: diagnosis || null,
+                notes: notes || null
+            };
+
+            if (medicalId) {
+                data.medical_id = parseInt(medicalId);
+            }
+
+            try {
+                const method = medicalId ? 'PUT' : 'POST';
+                const response = await fetch('/api/medical-record', {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showMessage('success', medicalId ? '医疗记录更新成功！' : '医疗记录添加成功！');
+                    hideForm('medical-form-container');
+                    loadMedicalData();
+                    loadOverview();
+                } else {
+                    showMessage('error', result.message || '操作失败');
+                }
+            } catch (error) {
+                console.error('操作医疗记录错误:', error);
+                showMessage('error', '操作失败，请重试: ' + error.message);
+            }
+        }
+
+        // 删除记录函数
+        async function deleteDietRecord(dietId) {
+            if (!confirm('确定要删除这条饮食记录吗？')) return;
+
+            try {
+                const response = await fetch('/api/diet-record', {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify({ diet_id: dietId })
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    showMessage('success', '删除成功！');
+                    loadDietData();
+                    loadOverview();
+                } else {
+                    showMessage('error', result.message || '删除失败');
+                }
+            } catch (error) {
+                console.error('删除饮食记录错误:', error);
+                showMessage('error', '删除失败: ' + error.message);
+            }
+        }
+
+        async function deleteExerciseRecord(exerciseId) {
+            if (!confirm('确定要删除这条运动记录吗？')) return;
+
+            try {
+                const response = await fetch('/api/exercise-record', {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify({ exercise_id: exerciseId })
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    showMessage('success', '删除成功！');
+                    loadExerciseData();
+                    loadOverview();
+                } else {
+                    showMessage('error', result.message || '删除失败');
+                }
+            } catch (error) {
+                console.error('删除运动记录错误:', error);
+                showMessage('error', '删除失败: ' + error.message);
+            }
+        }
+
+        async function deleteMedicalRecord(medicalId) {
+            if (!confirm('确定要删除这条医疗记录吗？')) return;
+
+            try {
+                const response = await fetch('/api/medical-record', {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify({ medical_id: medicalId })
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    showMessage('success', '删除成功！');
+                    loadMedicalData();
+                    loadOverview();
+                } else {
+                    showMessage('error', result.message || '删除失败');
+                }
+            } catch (error) {
+                console.error('删除医疗记录错误:', error);
+                showMessage('error', '删除失败: ' + error.message);
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '/login';
+        }
+    </script>
+</body>
+
+</html>

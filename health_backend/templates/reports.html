@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>报告管理 - 健康管理系统</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .header {
+            background: white;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4CAF50;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logout-btn {
+            padding: 8px 16px;
+            background: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .nav-btn {
+            padding: 12px 24px;
+            background: #e8f5e9;
+            color: #4CAF50;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .nav-btn.active {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        h3 {
+            color: #4CAF50;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 10px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 60px;
+            color: #999;
+            font-style: italic;
+        }
+
+        .error {
+            text-align: center;
+            padding: 60px;
+            color: #f44336;
+        }
+
+        .report-list {
+            margin-top: 20px;
+        }
+
+        .report-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #4CAF50;
+        }
+
+        .report-title {
+            font-weight: bold;
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .report-meta {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .report-summary {
+            color: #555;
+            margin-bottom: 15px;
+        }
+
+        .btn-secondary {
+            background: #2196F3;
+        }
+
+        .btn-danger {
+            background: #f44336;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <div class="logo">🏥 个人健康管理系统</div>
+        <div class="user-info">
+            <span id="user-name">用户</span>
+            <button class="logout-btn" onclick="logout()">退出登录</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="nav">
+            <button class="nav-btn" onclick="window.location.href='/dashboard'">主页</button>
+            <button class="nav-btn" onclick="window.location.href='/charts'">健康图表</button>
+            <button class="nav-btn" onclick="window.location.href='/records'">健康记录</button>
+            <button class="nav-btn" onclick="window.location.href='/report'">健康报告</button>
+            <button class="nav-btn active">报告管理</button>
+            <button class="nav-btn" onclick="window.location.href='/comprehensive'">综合管理</button>
+            <button class="nav-btn" onclick="window.location.href='/profile'">个人资料</button>
+        </div>
+
+        <div class="card">
+            <h3>📋 报告管理</h3>
+            <p>这里可以查看和管理生成的健康报告。</p>
+
+            <button class="btn" onclick="generateNewReport()">生成新报告</button>
+
+            <div id="reports-container" class="loading">
+                <p>加载报告列表...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let token = localStorage.getItem('token');
+
+        if (!token) {
+            window.location.href = '/login';
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            loadUserInfo();
+            loadReports();
+        });
+
+        async function loadUserInfo() {
+            try {
+                const userStr = localStorage.getItem('user');
+                if (userStr) {
+                    const user = JSON.parse(userStr);
+                    document.getElementById('user-name').textContent = user.full_name || user.username;
+                }
+            } catch (e) {
+                console.error('加载用户信息错误:', e);
+            }
+        }
+
+        async function loadReports() {
+            const container = document.getElementById('reports-container');
+            container.innerHTML = '<div class="loading"><p>加载报告列表...</p></div>';
+
+            try {
+                // 获取健康数据用于生成报告列表
+                const statsResponse = await fetch('/api/user-stats', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+
+                const statsData = await statsResponse.json();
+
+                if (statsData.success) {
+                    const stats = statsData.stats;
+
+                    let html = '<div class="report-list">';
+
+                    // 显示当前健康状态
+                    if (stats.latest) {
+                        html += `
+                            <div class="report-item">
+                                <div class="report-title">当前健康状态报告</div>
+                                <div class="report-meta">生成时间: ${new Date().toLocaleString()}</div>
+                                <div class="report-summary">
+                                    <p>📊 最新记录:</p>
+                                    <p>体重: ${stats.latest.weight ? stats.latest.weight + ' kg' : '未记录'}</p>
+                                    <p>血压: ${stats.latest.systolic_pressure ? stats.latest.systolic_pressure + '/' + (stats.latest.diastolic_pressure || '') + ' mmHg' : '未记录'}</p>
+                                    <p>心率: ${stats.latest.heart_rate ? stats.latest.heart_rate + ' 次/分钟' : '未记录'}</p>
+                                </div>
+                                <button class="btn btn-secondary" onclick="generateReport()">查看详细报告</button>
+                            </div>
+                        `;
+                    }
+
+                    // 显示历史记录统计
+                    const recordsResponse = await fetch('/api/health-records?days=30', {
+                        headers: { 'Authorization': 'Bearer ' + token }
+                    });
+
+                    const recordsData = await recordsResponse.json();
+
+                    if (recordsData.success && recordsData.records && recordsData.records.length > 0) {
+                        const records = recordsData.records;
+                        const recordCount = records.length;
+
+                        // 计算一些基本统计
+                        const weights = records.filter(r => r.weight).map(r => parseFloat(r.weight));
+                        const avgWeight = weights.length > 0 ? (weights.reduce((a, b) => a + b, 0) / weights.length).toFixed(1) : null;
+
+                        html += `
+                            <div class="report-item">
+                                <div class="report-title">月度健康统计报告</div>
+                                <div class="report-meta">统计周期: 最近30天</div>
+                                <div class="report-summary">
+                                    <p>📈 统计摘要:</p>
+                                    <p>记录总数: ${recordCount} 条</p>
+                                    ${avgWeight ? `<p>平均体重: ${avgWeight} kg</p>` : ''}
+                                    <p>最近记录时间: ${records[0].record_date || '未知'}</p>
+                                </div>
+                                <button class="btn btn-secondary" onclick="generateMonthlyReport()">生成月度报告</button>
+                            </div>
+                        `;
+                    }
+
+                    html += '</div>';
+
+                    if (html === '<div class="report-list"></div>') {
+                        container.innerHTML = '<div class="no-data"><p>暂无报告数据</p><p>请先添加健康记录</p></div>';
+                    } else {
+                        container.innerHTML = html;
+                    }
+                } else {
+                    container.innerHTML = '<div class="error"><p>加载数据失败</p></div>';
+                }
+            } catch (error) {
+                console.error('加载报告错误:', error);
+                container.innerHTML = '<div class="error"><p>加载报告失败，请重试</p></div>';
+            }
+        }
+
+        function generateNewReport() {
+            window.location.href = '/report';
+        }
+
+        function generateReport() {
+            window.location.href = '/report';
+        }
+
+        function generateMonthlyReport() {
+            alert('月度报告功能开发中...');
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '/login';
+        }
+    </script>
+</body>
+
+</html>

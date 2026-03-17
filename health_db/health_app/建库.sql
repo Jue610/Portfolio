@@ -1,0 +1,3 @@
+CREATE DATABASE health_db 
+ENCODING 'UTF8' 
+TEMPLATE template0;

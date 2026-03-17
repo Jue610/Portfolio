@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>注册 - 个人健康管理系统</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f5f5f5; margin: 0; padding: 20px; }
+        .container { max-width: 500px; margin: 50px auto; background: white; padding: 40px; border-radius: 10px; box-shadow: 0 2px 20px rgba(0,0,0,0.1); }
+        h2 { text-align: center; color: #333; margin-bottom: 30px; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; color: #555; font-weight: bold; }
+        input, select { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 16px; box-sizing: border-box; }
+        .btn { width: 100%; padding: 14px; background: #4CAF50; color: white; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; font-weight: bold; }
+        .btn:hover { background: #45a049; }
+        .message { padding: 12px; margin: 15px 0; border-radius: 6px; display: none; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .link { text-align: center; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>📝 用户注册</h2>
+        <div id="message" class="message"></div>
+        <form id="register-form">
+            <div class="form-group">
+                <label>用户名 *</label>
+                <input type="text" id="username" placeholder="请输入用户名" required>
+            </div>
+            <div class="form-group">
+                <label>邮箱 *</label>
+                <input type="email" id="email" placeholder="请输入邮箱" required>
+            </div>
+            <div class="form-group">
+                <label>密码 *</label>
+                <input type="password" id="password" placeholder="请输入密码" required>
+            </div>
+            <div class="form-group">
+                <label>姓名 *</label>
+                <input type="text" id="full_name" placeholder="请输入您的姓名" required>
+            </div>
+            <div class="form-group">
+                <label>出生日期 *</label>
+                <input type="date" id="birth_date" required>
+            </div>
+            <div class="form-group">
+                <label>性别 *</label>
+                <select id="gender" required>
+                    <option value="">请选择性别</option>
+                    <option value="M">男</option>
+                    <option value="F">女</option>
+                    <option value="O">其他</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>身高 (cm) *</label>
+                <input type="number" step="0.1" id="height" placeholder="例如：175.0" required>
+            </div>
+            <button type="button" class="btn" onclick="handleRegister()">注册</button>
+            <div class="link">
+                <p>已有账号？ <a href="/login">立即登录</a></p>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        function showMessage(type, text) {
+            const msg = document.getElementById('message');
+            msg.className = 'message ' + type;
+            msg.textContent = text;
+            msg.style.display = 'block';
+            setTimeout(() => msg.style.display = 'none', 3000);
+        }
+
+        async function handleRegister() {
+            const username = document.getElementById('username').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const full_name = document.getElementById('full_name').value;
+            const birth_date = document.getElementById('birth_date').value;
+            const gender = document.getElementById('gender').value;
+            const height = document.getElementById('height').value;
+
+            // 验证必填字段
+            if (!username || !email || !password || !full_name || !birth_date || !gender || !height) {
+                showMessage('error', '请填写所有必填字段');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        username,
+                        email,
+                        password,
+                        full_name,
+                        birth_date,
+                        gender,
+                        height: parseFloat(height)
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage('success', '注册成功！正在跳转到登录页面...');
+                    setTimeout(() => {
+                        window.location.href = '/login';
+                    }, 1500);
+                } else {
+                    showMessage('error', data.message || '注册失败');
+                }
+            } catch (error) {
+                console.error('注册错误:', error);
+                showMessage('error', '注册失败，请检查网络连接');
+            }
+        }
+
+        // 设置默认出生日期为20年前
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date();
+            const twentyYearsAgo = new Date(today.getFullYear() - 20, today.getMonth(), today.getDate());
+            document.getElementById('birth_date').value = twentyYearsAgo.toISOString().split('T')[0];
+        });
+    </script>
+</body>
+</html>

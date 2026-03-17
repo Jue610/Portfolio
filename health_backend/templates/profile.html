@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人资料 - 健康管理系统</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .header {
+            background: white;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4CAF50;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logout-btn {
+            padding: 8px 16px;
+            background: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        h3 {
+            color: #4CAF50;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: bold;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn:hover {
+            background: #45a049;
+        }
+
+        .message {
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 6px;
+            display: none;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .info-label {
+            color: #666;
+        }
+
+        .info-value {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .nav-btn {
+            padding: 12px 24px;
+            background: #e8f5e9;
+            color: #4CAF50;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .nav-btn.active {
+            background: #4CAF50;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <div class="logo">🏥 个人健康管理系统</div>
+        <div class="user-info">
+            <span id="user-name">用户</span>
+            <button class="logout-btn" onclick="logout()">退出登录</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="nav">
+            <button class="nav-btn" onclick="window.location.href='/dashboard'">主页</button>
+            <button class="nav-btn active">个人资料</button>
+        </div>
+
+        <div id="message" class="message"></div>
+
+        <div class="card">
+            <h3>👤 个人资料</h3>
+            <div id="profile-info" class="loading">加载中...</div>
+        </div>
+
+        <div class="card">
+            <h3>✏️ 编辑资料</h3>
+            <form id="edit-form">
+                <div class="form-group">
+                    <label>姓名</label>
+                    <input type="text" id="edit-full_name" placeholder="请输入姓名">
+                </div>
+                <div class="form-group">
+                    <label>出生日期</label>
+                    <input type="date" id="edit-birth_date">
+                </div>
+                <div class="form-group">
+                    <label>性别</label>
+                    <select id="edit-gender">
+                        <option value="">请选择性别</option>
+                        <option value="M">男</option>
+                        <option value="F">女</option>
+                        <option value="O">其他</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>身高 (cm)</label>
+                    <input type="number" step="0.1" id="edit-height" placeholder="例如：175.0">
+                </div>
+                <div class="form-group">
+                    <label>目标体重 (kg)</label>
+                    <input type="number" step="0.1" id="edit-target_weight" placeholder="例如：65.0">
+                </div>
+                <button type="button" class="btn" onclick="updateProfile()">保存更改</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let token = localStorage.getItem('token');
+
+        if (!token) {
+            window.location.href = '/login';
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            loadUserInfo();
+        });
+
+        async function loadUserInfo() {
+            try {
+                const response = await fetch('/api/user-info', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+
+                if (!response.ok) {
+                    throw new Error('获取用户信息失败');
+                }
+
+                const data = await response.json();
+
+                if (data.success) {
+                    currentUser = data.user;
+                    displayUserInfo(data.user);
+                    populateEditForm(data.user);
+                }
+            } catch (error) {
+                console.error('加载用户信息错误:', error);
+                localStorage.removeItem('token');
+                window.location.href = '/login';
+            }
+        }
+
+        function displayUserInfo(user) {
+            const container = document.getElementById('profile-info');
+
+            container.innerHTML = `
+                <div class="info-item">
+                    <span class="info-label">用户名：</span>
+                    <span class="info-value">${user.username}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">邮箱：</span>
+                    <span class="info-value">${user.email}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">姓名：</span>
+                    <span class="info-value">${user.full_name || '未设置'}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">出生日期：</span>
+                    <span class="info-value">${user.birth_date || '未设置'}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">性别：</span>
+                    <span class="info-value">${getGenderText(user.gender)}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">身高：</span>
+                    <span class="info-value">${user.height ? user.height + ' cm' : '未设置'}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">目标体重：</span>
+                    <span class="info-value">${user.target_weight ? user.target_weight + ' kg' : '未设置'}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">注册时间：</span>
+                    <span class="info-value">${user.created_at || '-'}</span>
+                </div>
+            `;
+
+            document.getElementById('user-name').textContent = user.full_name || user.username;
+        }
+
+        function getGenderText(gender) {
+            switch (gender) {
+                case 'M': return '男';
+                case 'F': return '女';
+                case 'O': return '其他';
+                default: return '未设置';
+            }
+        }
+
+        function populateEditForm(user) {
+            document.getElementById('edit-full_name').value = user.full_name || '';
+            document.getElementById('edit-birth_date').value = user.birth_date || '';
+            document.getElementById('edit-gender').value = user.gender || '';
+            document.getElementById('edit-height').value = user.height || '';
+            document.getElementById('edit-target_weight').value = user.target_weight || '';
+        }
+
+        async function updateProfile() {
+            const data = {
+                full_name: document.getElementById('edit-full_name').value || null,
+                birth_date: document.getElementById('edit-birth_date').value || null,
+                gender: document.getElementById('edit-gender').value || null,
+                height: document.getElementById('edit-height').value ? parseFloat(document.getElementById('edit-height').value) : null,
+                target_weight: document.getElementById('edit-target_weight').value ? parseFloat(document.getElementById('edit-target_weight').value) : null
+            };
+
+            try {
+                const response = await fetch('/api/update-profile', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showMessage('success', '资料更新成功！');
+                    loadUserInfo(); // 重新加载用户信息
+                } else {
+                    showMessage('error', result.message || '更新失败');
+                }
+            } catch (error) {
+                console.error('更新资料错误:', error);
+                showMessage('error', '更新失败，请重试');
+            }
+        }
+
+        function showMessage(type, text) {
+            const msg = document.getElementById('message');
+            msg.className = 'message ' + type;
+            msg.textContent = text;
+            msg.style.display = 'block';
+            setTimeout(() => msg.style.display = 'none', 3000);
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            window.location.href = '/login';
+        }
+    </script>
+</body>
+
+</html>

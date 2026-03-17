@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>健康报告 - 健康管理系统</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .header {
+            background: white;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4CAF50;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logout-btn {
+            padding: 8px 16px;
+            background: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .nav-btn {
+            padding: 12px 24px;
+            background: #e8f5e9;
+            color: #4CAF50;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .nav-btn.active {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        h3 {
+            color: #4CAF50;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 10px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .action-bar {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .stat-title {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-weight: bold;
+            font-size: 24px;
+            color: #333;
+        }
+
+        .stat-unit {
+            font-size: 14px;
+            color: #888;
+            margin-left: 5px;
+        }
+
+        .report-section {
+            margin-bottom: 30px;
+        }
+
+        .report-section h4 {
+            color: #555;
+            margin-bottom: 10px;
+        }
+
+        .report-content {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .no-data {
+            text-align: center;
+            color: #999;
+            padding: 40px;
+            font-style: italic;
+        }
+
+        .message {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <div class="logo">🏥 个人健康管理系统</div>
+        <div class="user-info">
+            <span id="user-name">用户</span>
+            <button class="logout-btn" onclick="logout()">退出登录</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div id="message" class="message"></div>
+
+        <div class="nav">
+            <button class="nav-btn" onclick="window.location.href='/dashboard'">主页</button>
+            <button class="nav-btn" onclick="window.location.href='/charts'">健康图表</button>
+            <button class="nav-btn" onclick="window.location.href='/records'">健康记录</button>
+            <button class="nav-btn active">健康报告</button>
+            <button class="nav-btn" onclick="window.location.href='/comprehensive'">综合管理</button>
+            <button class="nav-btn" onclick="window.location.href='/profile'">个人资料</button>
+        </div>
+
+        <div class="card">
+            <h3>📊 健康报告</h3>
+            <div class="action-bar">
+                <select id="report-days">
+                    <option value="7">7天报告</option>
+                    <option value="30" selected>30天报告</option>
+                    <option value="90">90天报告</option>
+                </select>
+                <button class="btn" onclick="generateReport()">生成报告</button>
+                <button class="btn" onclick="downloadReport()" style="background: #2196F3;">下载报告</button>
+            </div>
+
+            <div id="report-content" class="loading">
+                <p>点击"生成报告"按钮查看健康分析报告</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let token = localStorage.getItem('token');
+
+        if (!token) {
+            window.location.href = '/login';
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            loadUserInfo();
+        });
+
+        function showMessage(type, text) {
+            const msg = document.getElementById('message');
+            msg.className = 'message ' + type;
+            msg.textContent = text;
+            msg.style.display = 'block';
+            setTimeout(() => msg.style.display = 'none', 5000);
+        }
+
+        async function loadUserInfo() {
+            try {
+                const userStr = localStorage.getItem('user');
+                if (userStr) {
+                    const user = JSON.parse(userStr);
+                    document.getElementById('user-name').textContent = user.full_name || user.username;
+                }
+            } catch (e) {
+                console.error('加载用户信息错误:', e);
+            }
+        }
+
+        async function generateReport() {
+            const days = document.getElementById('report-days').value;
+            const container = document.getElementById('report-content');
+            container.innerHTML = '<div class="loading"><p>正在生成报告...</p></div>';
+
+            try {
+                const response = await fetch(`/api/generate-report?days=${days}`, {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+
+                const data = await response.json();
+
+                if (data.success && data.report) {
+                    const report = data.report;
+                    let html = '';
+
+                    // 基本信息
+                    if (report.user_info) {
+                        html += `
+                            <div class="report-section">
+                                <h4>👤 基本信息</h4>
+                                <div class="report-content">
+                                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                                        <div class="stat-card">
+                                            <div class="stat-title">姓名</div>
+                                            <div class="stat-value">${report.user_info.full_name || '未设置'}</div>
+                                        </div>
+                                        <div class="stat-card">
+                                            <div class="stat-title">性别</div>
+                                            <div class="stat-value">${report.user_info.gender === 'M' ? '男' : report.user_info.gender === 'F' ? '女' : '其他'}</div>
+                                        </div>
+                                        <div class="stat-card">
+                                            <div class="stat-title">身高</div>
+                                            <div class="stat-value">${report.user_info.height || '未设置'}<span class="stat-unit">cm</span></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    // 健康概况
+                    if (report.summary) {
+                        html += `
+                            <div class="report-section">
+                                <h4>📈 健康概况</h4>
+                                <div class="report-content">
+                                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                                        <div class="stat-card">
+                                            <div class="stat-title">记录总数</div>
+                                            <div class="stat-value">${report.summary.total_records || 0}<span class="stat-unit">条</span></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    // 最新记录
+                    if (report.summary && report.summary.latest) {
+                        const latest = report.summary.latest;
+                        html += `
+                            <div class="report-section">
+                                <h4>🆕 最新记录</h4>
+                                <div class="report-content">
+                                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                                        ${latest.weight ? `
+                                        <div class="stat-card">
+                                            <div class="stat-title">体重</div>
+                                            <div class="stat-value">${latest.weight}<span class="stat-unit">kg</span></div>
+                                        </div>
+                                        ` : ''}
+                                        ${latest.systolic_pressure && latest.diastolic_pressure ? `
+                                        <div class="stat-card">
+                                            <div class="stat-title">血压</div>
+                                            <div class="stat-value">${latest.systolic_pressure}/${latest.diastolic_pressure}<span class="stat-unit">mmHg</span></div>
+                                        </div>
+                                        ` : ''}
+                                        ${latest.heart_rate ? `
+                                        <div class="stat-card">
+                                            <div class="stat-title">心率</div>
+                                            <div class="stat-value">${latest.heart_rate}<span class="stat-unit">bpm</span></div>
+                                        </div>
+                                        ` : ''}
+                                        ${latest.sleep_hours ? `
+                                        <div class="stat-card">
+                                            <div class="stat-title">睡眠</div>
+                                            <div class="stat-value">${latest.sleep_hours}<span class="stat-unit">小时</span></div>
+                                        </div>
+                                        ` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    // 健康建议
+                    if (report.recommendations && report.recommendations.length > 0) {
+                        html += `
+                            <div class="report-section">
+                                <h4>💡 健康建议</h4>
+                                <div class="report-content">
+                                    <ul style="padding-left: 20px; margin: 0;">
+                                        ${report.recommendations.map(rec => `<li style="margin-bottom: 8px;">${rec}</li>`).join('')}
+                                    </ul>
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    // 报告信息
+                    html += `
+                        <div class="report-section">
+                            <div style="color: #888; font-size: 12px; text-align: right;">
+                                报告生成时间: ${report.generated_at || '未知'}
+                                <br>统计周期: ${report.period || '未知'}
+                            </div>
+                        </div>
+                    `;
+
+                    container.innerHTML = html;
+                } else {
+                    container.innerHTML = '<div class="no-data">暂无数据生成报告</div>';
+                }
+            } catch (error) {
+                console.error('生成报告错误:', error);
+                container.innerHTML = '<div class="no-data">生成报告失败</div>';
+                showMessage('error', '生成报告失败: ' + error.message);
+            }
+        }
+
+        function downloadReport() {
+            const reportContent = document.getElementById('report-content').innerText;
+            const blob = new Blob([reportContent], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = '健康报告.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '/login';
+        }
+    </script>
+</body>
+
+</html>

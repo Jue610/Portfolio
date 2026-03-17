@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人健康管理系统 - 主页</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+        }
+
+        .header {
+            background: white;
+            padding: 20px 40px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4CAF50;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-name {
+            font-weight: bold;
+            color: #555;
+        }
+
+        .logout-btn {
+            padding: 8px 16px;
+            background: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .logout-btn:hover {
+            background: #ff3742;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            padding: 12px 24px;
+            background: #e8f5e9;
+            color: #4CAF50;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .nav-btn.active {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .nav-btn:hover:not(.active) {
+            background: #d4edda;
+        }
+
+        .section {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .section h3 {
+            color: #4CAF50;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 10px;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .stat-label {
+            color: #666;
+        }
+
+        .stat-value {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+            font-style: italic;
+        }
+
+        .error {
+            text-align: center;
+            padding: 40px;
+            color: #f44336;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .btn:hover {
+            background: #45a049;
+        }
+
+        .message {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .error-msg {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* BMI卡片特殊样式 */
+        .bmi-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        #bmi-card h3 {
+            color: white !important;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            border-bottom-color: rgba(255, 255, 255, 0.3) !important;
+        }
+
+        .bmi-card .stat-value {
+            font-size: 36px;
+            font-weight: bold;
+        }
+
+        .bmi-card .bmi-category {
+            font-size: 18px;
+            font-weight: bold;
+            padding: 4px 12px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            display: inline-block;
+            margin-top: 5px;
+        }
+
+        /* 针对不同分类 */
+        .card.bmi-card .bmi-category[data-category="偏瘦"] {
+            color: white !important;
+        }
+
+        .card.bmi-card .bmi-category[data-category="正常"] {
+            color: white !important;
+        }
+
+        .card.bmi-card .bmi-category[data-category="超重"] {
+            color: white !important;
+        }
+
+        .card.bmi-card .bmi-category[data-category="肥胖"] {
+            color: white !important;
+        }
+
+        .card.bmi-card .bmi-category[data-category="严重肥胖"] {
+            color: white !important;
+            font-weight: bold;
+        }
+
+        .bmi-card .bmi-range {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-left: 10px;
+        }
+
+        .bmi-card .bmi-info {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .bmi-card .info-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .bmi-card .info-item .label {
+            opacity: 0.9;
+        }
+
+        .bmi-card .info-item .value {
+            font-weight: 500;
+        }
+
+        .bmi-card .stat-footer {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .bmi-card .btn-small {
+            padding: 6px 12px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+
+        .bmi-card .btn-small:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* BMI分类颜色 */
+        .bmi-category[data-category="偏瘦"] {
+            color: #ffc107;
+        }
+
+        .bmi-category[data-category="正常"] {
+            color: #28a745;
+        }
+
+        .bmi-category[data-category="超重"] {
+            color: #fd7e14;
+        }
+
+        .bmi-category[data-category="肥胖"] {
+            color: #dc3545;
+        }
+
+        .bmi-category[data-category="严重肥胖"] {
+            color: #9c1a1a;
+            font-weight: bold;
+        }
+
+        /* 最近记录表格样式 */
+        .records-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        .records-table th {
+            background: #f8f9fa;
+            padding: 8px;
+            text-align: left;
+            font-weight: bold;
+            color: #555;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .records-table td {
+            padding: 8px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .records-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 10px;
+            }
+
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            .nav {
+                justify-content: center;
+            }
+
+            .nav-btn {
+                padding: 10px 15px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <div class="logo">🏥 个人健康管理系统</div>
+        <div class="user-info">
+            <span class="user-name" id="user-name">用户</span>
+            <button class="logout-btn" onclick="logout()">退出登录</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="nav">
+            <button class="nav-btn active" onclick="window.location.href='/dashboard'">主页</button>
+            <button class="nav-btn" onclick="window.location.href='/charts'">健康图表</button>
+            <button class="nav-btn" onclick="window.location.href='/records'">健康记录</button>
+            <button class="nav-btn" onclick="window.location.href='/report'">健康报告</button>
+            <button class="nav-btn" onclick="window.location.href='/reports'">报告管理</button>
+            <button class="nav-btn" onclick="window.location.href='/comprehensive'">综合管理</button>
+            <button class="nav-btn" onclick="window.location.href='/profile'">个人资料</button>
+        </div>
+
+        <!-- 消息提示 -->
+        <div id="message" class="message"></div>
+
+        <!-- 主页内容 -->
+        <div class="section">
+            <h3>📊 健康概览</h3>
+            <div class="dashboard" id="stats-container">
+                <!-- 基本信息卡片 -->
+                <div class="card">
+                    <h3>👤 基本信息</h3>
+                    <div id="basic-info" class="loading">加载中...</div>
+                </div>
+
+                <!-- BMI指数卡片 -->
+                <div class="card bmi-card" id="bmi-card">
+                    <h3>⚖️ BMI指数</h3>
+                    <div id="bmi-info" class="loading">加载中...</div>
+                </div>
+
+                <!-- 健康指标卡片 -->
+                <div class="card">
+                    <h3>📈 健康指标</h3>
+                    <div id="health-stats" class="loading">加载中...</div>
+                </div>
+
+                <!-- 最近记录卡片 -->
+                <!-- <div class="card">
+                    <h3>📝 最近记录</h3>
+                    <div id="recent-records" class="loading">加载中...</div>
+                </div> -->
+            </div>
+        </div>
+
+        <!-- 记录健康数据 -->
+        <div class="section">
+            <h3>📝 记录健康数据</h3>
+            <form id="health-form">
+                <div class="form-group">
+                    <label>记录日期</label>
+                    <input type="date" id="record-date" value="">
+                </div>
+                <div class="form-group">
+                    <label>体重* (kg)</label>
+                    <input type="number" step="0.1" id="weight" placeholder="例如：65.5" required>
+                </div>
+                <div class="form-group">
+                    <label>收缩压 (mmHg)</label>
+                    <input type="number" id="systolic" placeholder="例如：120">
+                </div>
+                <div class="form-group">
+                    <label>舒张压 (mmHg)</label>
+                    <input type="number" id="diastolic" placeholder="例如：80">
+                </div>
+                <div class="form-group">
+                    <label>心率 (次/分钟)</label>
+                    <input type="number" id="heart-rate" placeholder="例如：75">
+                </div>
+                <div class="form-group">
+                    <label>睡眠时间 (小时)</label>
+                    <input type="number" step="0.1" id="sleep" placeholder="例如：7.5">
+                </div>
+                <div class="form-group">
+                    <label>备注</label>
+                    <input type="text" id="notes" placeholder="其他备注信息">
+                </div>
+                <button type="button" class="btn" onclick="submitHealthRecord()">提交记录</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let token = localStorage.getItem('token');
+
+        if (!token) {
+            window.location.href = '/login';
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            loadUserInfo();
+            loadDashboard();
+            document.getElementById('record-date').value = new Date().toISOString().split('T')[0];
+        });
+
+        async function loadUserInfo() {
+            try {
+                const userStr = localStorage.getItem('user');
+                if (userStr) {
+                    const user = JSON.parse(userStr);
+                    document.getElementById('user-name').textContent = user.full_name || user.username;
+                }
+            } catch (e) {
+                console.error('加载用户信息错误:', e);
+            }
+        }
+
+        function showMessage(type, text) {
+            const msg = document.getElementById('message');
+            msg.className = 'message ' + type;
+            msg.textContent = text;
+            msg.style.display = 'block';
+            setTimeout(() => msg.style.display = 'none', 3000);
+        }
+
+        async function loadDashboard() {
+            try {
+                // 获取统计数据
+                const statsResponse = await fetch('/api/user-stats', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+
+                if (!statsResponse.ok) {
+                    throw new Error('获取统计数据失败');
+                }
+
+                const statsData = await statsResponse.json();
+
+                if (statsData.success) {
+                    const stats = statsData.stats;
+
+                    // 1. 基本信息
+                    const basicInfo = document.getElementById('basic-info');
+                    if (basicInfo) {
+                        basicInfo.innerHTML = `
+                            <div class="stat-item">
+                                <span class="stat-label">姓名：</span>
+                                <span class="stat-value">${stats.full_name || '未设置'}</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">年龄：</span>
+                                <span class="stat-value">${stats.age !== null && stats.age !== undefined ? stats.age + '岁' : '未设置'}</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">身高：</span>
+                                <span class="stat-value">${stats.height ? stats.height + ' cm' : '未设置'}</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">性别：</span>
+                                <span class="stat-value">${stats.gender === 'M' ? '男' : stats.gender === 'F' ? '女' : '未设置'}</span>
+                            </div>
+                        `;
+                    }
+
+                    // 2. BMI指数信息
+                    const bmiInfo = document.getElementById('bmi-info');
+                    const bmiCard = document.getElementById('bmi-card');
+
+                    if (bmiInfo) {
+                        if (stats.bmi && stats.bmi.bmi_value) {
+                            const bmi = stats.bmi;
+                            let bmiCategory = bmi.bmi_category || '未知';
+
+                            // 根据BMI分类设置卡片颜色
+                            if (bmiCategory === '正常') {
+                                bmiCard.style.background = 'linear-gradient(135deg, #28a745 0%, #20c997 100%)';
+                            } else if (bmiCategory === '偏瘦') {
+                                bmiCard.style.background = 'linear-gradient(135deg, #ffc107 0%, #fd7e14 100%)';
+                            } else if (bmiCategory === '超重') {
+                                bmiCard.style.background = 'linear-gradient(135deg, #fd7e14 0%, #dc3545 100%)';
+                            } else if (bmiCategory === '肥胖' || bmiCategory === '严重肥胖') {
+                                bmiCard.style.background = 'linear-gradient(135deg, #dc3545 0%, #9c1a1a 100%)';
+                            }
+
+                            // 显示BMI相关信息
+                            bmiInfo.innerHTML = `
+                                <div style="text-align: center; margin-bottom: 15px;">
+                                    <div style="font-size: 36px; font-weight: bold; margin-bottom: 5px;">${bmi.bmi_value}</div>
+                                    <div class="bmi-category" data-category="${bmiCategory}">${bmiCategory}</div>
+                                    <div style="font-size: 12px; opacity: 0.9; margin-top: 5px;">
+                                        ${getBMIAdvice(bmi.bmi_value)}
+                                    </div>
+                                </div>
+                                <div class="bmi-info">
+                                    <div class="info-item">
+                                        <span class="label">身高：</span>
+                                        <span class="value">${bmi.height ? bmi.height + ' cm' : '未设置'}</span>
+                                    </div>
+                                    <div class="info-item">
+                                        <span class="label">最新体重：</span>
+                                        <span class="value">${bmi.last_weight ? bmi.last_weight + ' kg' : '未记录'}</span>
+                                    </div>
+                                    <div class="info-item">
+                                        <span class="label">测量日期：</span>
+                                        <span class="value">${bmi.last_weight_date ? formatDate(bmi.last_weight_date) : '--'}</span>
+                                    </div>
+                                </div>
+                                <div class="stat-footer">
+                                    <button class="btn-small" onclick="showBMIHelp()">BMI说明</button>
+                                    <button class="btn-small" onclick="window.location.href='/profile'">更新身高</button>
+                                </div>
+                            `;
+                        } else {
+                            bmiInfo.innerHTML = `
+                                <div style="text-align: center; padding: 20px;">
+                                    <div style="font-size: 24px; margin-bottom: 10px;">--</div>
+                                    <div>无法计算BMI</div>
+                                    <div style="font-size: 12px; margin-top: 10px; color: rgba(255,255,255,0.8);">
+                                        ${!stats.height ? '请先设置身高' : '请记录体重数据'}
+                                    </div>
+                                    <div class="stat-footer" style="margin-top: 20px;">
+                                        <button class="btn-small" onclick="window.location.href='/profile'">设置身高</button>
+                                        <button class="btn-small" onclick="document.getElementById('weight').focus()">记录体重</button>
+                                    </div>
+                                </div>
+                            `;
+                        }
+                    }
+
+                    // 3. 健康指标
+                    const healthStats = document.getElementById('health-stats');
+                    if (healthStats) {
+                        if (stats.latest) {
+                            healthStats.innerHTML = `
+                                <div class="stat-item">
+                                    <span class="stat-label">收缩压：</span>
+                                    <span class="stat-value">${stats.latest.systolic_pressure ? stats.latest.systolic_pressure + ' mmHg' : '未记录'}</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">舒张压：</span>
+                                    <span class="stat-value">${stats.latest.diastolic_pressure ? stats.latest.diastolic_pressure + ' mmHg' : '未记录'}</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">心率：</span>
+                                    <span class="stat-value">${stats.latest.heart_rate ? stats.latest.heart_rate + ' bpm' : '未记录'}</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">睡眠时间：</span>
+                                    <span class="stat-value">${stats.latest.sleep_hours ? stats.latest.sleep_hours + ' 小时' : '未记录'}</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">记录总数：</span>
+                                    <span class="stat-value">${stats.total_records || 0} 条</span>
+                                </div>
+                            `;
+                        } else {
+                            healthStats.innerHTML = '<div class="no-data">暂无健康记录</div>';
+                        }
+                    }
+
+                    // 4. 最近记录
+                    const recentRecords = document.getElementById('recent-records');
+                    if (recentRecords) {
+                        try {
+                            const recordsResponse = await fetch('/api/health-records?days=7', {
+                                headers: { 'Authorization': 'Bearer ' + token }
+                            });
+
+                            const recordsData = await recordsResponse.json();
+
+                            if (recordsData.success && recordsData.records && recordsData.records.length > 0) {
+                                let html = '<table class="records-table">';
+                                html += '<tr><th>日期</th><th>体重</th><th>血压</th><th>心率</th></tr>';
+
+                                recordsData.records.slice(0, 5).forEach(record => {
+                                    const date = new Date(record.record_date);
+                                    const formattedDate = date.toLocaleDateString('zh-CN');
+
+                                    html += `<tr>
+                                        <td>${formattedDate}</td>
+                                        <td>${record.weight ? record.weight + ' kg' : '-'}</td>
+                                        <td>${record.systolic_pressure ? record.systolic_pressure + '/' + (record.diastolic_pressure || '') : '-'}</td>
+                                        <td>${record.heart_rate ? record.heart_rate + ' bpm' : '-'}</td>
+                                    </tr>`;
+                                });
+
+                                if (recordsData.records.length > 5) {
+                                    html += `<tr><td colspan="4" style="text-align: center; padding: 10px;">
+                                        <a href="/charts" style="color: #4CAF50; text-decoration: none;">查看更多记录 →</a>
+                                    </td></tr>`;
+                                }
+
+                                html += '</table>';
+                                recentRecords.innerHTML = html;
+                            } else {
+                                recentRecords.innerHTML = '<div class="no-data">暂无记录，请添加第一条健康记录</div>';
+                            }
+                        } catch (error) {
+                            recentRecords.innerHTML = '<div class="no-data">加载失败</div>';
+                        }
+                    }
+
+                } else {
+                    showMessage('error-msg', statsData.message || '获取数据失败');
+                }
+
+            } catch (error) {
+                console.error('加载主页数据错误:', error);
+                showMessage('error-msg', '加载数据失败');
+            }
+        }
+
+        // BMI健康建议
+        function getBMIAdvice(bmiValue) {
+            if (!bmiValue) return '';
+
+            if (bmiValue < 18.5) {
+                return '建议：适当增加营养摄入';
+            } else if (bmiValue < 24) {
+                return '健康范围，请保持良好习惯';
+            } else if (bmiValue < 28) {
+                return '建议：适当控制饮食，增加运动';
+            } else {
+                return '建议：控制饮食，加强锻炼，必要时咨询医生';
+            }
+        }
+
+        // 格式化日期
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('zh-CN');
+        }
+
+        // BMI帮助说明
+        function showBMIHelp() {
+            const helpText = `
+                <h3>BMI（身体质量指数）说明</h3>
+                <p>BMI = 体重(kg) ÷ 身高²(m²)</p>
+                <div style="margin: 15px 0;">
+                    <div style="display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #eee;">
+                        <span><span style="color: #ffc107;">偏瘦</span></span>
+                        <span>BMI < 18.5</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #eee;">
+                        <span><span style="color: #28a745;">正常</span></span>
+                        <span>18.5 ≤ BMI < 24</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #eee;">
+                        <span><span style="color: #fd7e14;">超重</span></span>
+                        <span>24 ≤ BMI < 28</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #eee;">
+                        <span><span style="color: #dc3545;">肥胖</span></span>
+                        <span>28 ≤ BMI < 32</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 5px 0;">
+                        <span><span style="color: #9c1a1a; font-weight: bold;">严重肥胖</span></span>
+                        <span>BMI ≥ 32</span>
+                    </div>
+                </div>
+                <p style="font-size: 12px; color: #666; margin-top: 10px;">
+                    注意：BMI仅供参考，运动员和孕妇等特殊人群不适用此标准。
+                </p>
+            `;
+
+            // 使用自定义弹窗或系统alert
+            const customAlert = document.createElement('div');
+            customAlert.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: white;
+                padding: 20px;
+                border-radius: 10px;
+                box-shadow: 0 5px 30px rgba(0,0,0,0.3);
+                z-index: 1000;
+                max-width: 400px;
+                width: 90%;
+                max-height: 80vh;
+                overflow-y: auto;
+            `;
+            customAlert.innerHTML = helpText + '<button style="margin-top: 15px; padding: 8px 16px; background: #4CAF50; color: white; border: none; border-radius: 5px; cursor: pointer; width: 100%;" onclick="this.parentElement.remove()">关闭</button>';
+
+            const overlay = document.createElement('div');
+            overlay.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0,0,0,0.5);
+                z-index: 999;
+            `;
+            overlay.onclick = function () {
+                overlay.remove();
+                customAlert.remove();
+            };
+
+            document.body.appendChild(overlay);
+            document.body.appendChild(customAlert);
+        }
+
+        async function submitHealthRecord() {
+            const recordDate = document.getElementById('record-date').value;
+            const weight = document.getElementById('weight').value;
+            const systolic = document.getElementById('systolic').value;
+            const diastolic = document.getElementById('diastolic').value;
+            const heartRate = document.getElementById('heart-rate').value;
+            const sleep = document.getElementById('sleep').value;
+            const notes = document.getElementById('notes').value;
+
+            if (!weight) {
+                showMessage('error-msg', '请填写体重');
+                return;
+            }
+
+            const data = {
+                record_date: recordDate,
+                weight: parseFloat(weight),
+                systolic_pressure: systolic ? parseInt(systolic) : null,
+                diastolic_pressure: diastolic ? parseInt(diastolic) : null,
+                heart_rate: heartRate ? parseInt(heartRate) : null,
+                sleep_hours: sleep ? parseFloat(sleep) : null,
+                notes: notes
+            };
+
+            try {
+                const response = await fetch('/api/health-record', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showMessage('success', '记录添加成功！');
+                    document.getElementById('health-form').reset();
+                    document.getElementById('record-date').value = new Date().toISOString().split('T')[0];
+                    loadDashboard(); // 刷新数据
+                } else {
+                    showMessage('error-msg', result.message || '添加失败');
+                }
+            } catch (error) {
+                console.error('提交记录错误:', error);
+                showMessage('error-msg', '网络错误，请重试');
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '/login';
+        }
+    </script>
+</body>
+
+</html>

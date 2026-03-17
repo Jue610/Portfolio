@@ -1,0 +1,1 @@
+ALTER DATABASE health_db SET timezone = 'Asia/Shanghai';
